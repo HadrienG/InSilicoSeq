@@ -83,17 +83,24 @@ def generate_reads(args):
             logger.debug("Chunk size: %s" % chunk_size)
 
             # Divide the work of generating n_reads for each record into chunks
-            work_chunks = generate_work_divider(
-                fasta_file,
-                readcount_dic,
-                abundance_dic,
-                n_reads,
-                args.coverage,
-                args.coverage_file,
-                error_model,
-                args.output,
-                chunk_size,
+            work_chunks = list(
+                generate_work_divider(
+                    fasta_file,
+                    readcount_dic,
+                    abundance_dic,
+                    n_reads,
+                    args.coverage,
+                    args.coverage_file,
+                    error_model,
+                    args.output,
+                    chunk_size,
+                )
             )
+            # rounding in the divider can yield slightly more pairs than n_reads // 2;
+            # fold overflow chunks into the last worker instead of dropping them
+            for extra in work_chunks[args.cpus :]:
+                work_chunks[args.cpus - 1].extend(extra)
+            del work_chunks[args.cpus :]
 
             # Generate reads for each chunk in parallel
             with mp.Pool(args.cpus) as pool:
