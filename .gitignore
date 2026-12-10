@@ -44,5 +44,5 @@ venv_iss/
 .vscode/
 
 # pixi env
-pixi*
+.pixi/
 

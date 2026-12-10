@@ -1,0 +1,57 @@
+[workspace]
+authors = ["Hadrien Gourlé <hadrien.gourle@scilifelab.se>"]
+channels = ["conda-forge"]
+name = "InSilicoSeq"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+iss = "python -m iss"
+
+[dependencies]
+python = ">=3.11,<3.15"
+
+[pypi-dependencies]
+numpy = ">=2.4.3, <3"
+scipy = ">=1.17.1, <2"
+biopython = ">=1.86, <2"
+pysam = ">=0.23.3, <0.24"
+requests = ">=2.32.5, <3"
+urllib3 = ">=2.6.3, <3"
+
+[feature.dev.dependencies]
+pip = "*"
+
+[feature.dev.pypi-dependencies]
+pytest = ">=9.0.2, <10"
+pytest-cov = ">=7.1.0, <8"
+black = ">=26.3.1, <27"
+isort = ">=8.0.1, <9"
+flake8 = ">=7.3.0, <8"
+
+[feature.dev.tasks]
+tests = "pytest --cov=iss --cov-report=xml ."
+lint = "black --check . && isort --check . && flake8 ."
+
+[feature.py311.dependencies]
+python = "3.11.*"
+
+[feature.py312.dependencies]
+python = "3.12.*"
+
+[feature.py313.dependencies]
+python = "3.13.*"
+
+# the default coverage tracer breaks pysam exception handling on 3.13 (test_bam::test_to_model)
+[feature.py313.activation.env]
+COVERAGE_CORE = "sysmon"
+
+[feature.py314.dependencies]
+python = "3.14.*"
+
+[environments]
+default = { features = ["py314", "dev"], solve-group = "py314" }
+py311 = ["py311", "dev"]
+py312 = ["py312", "dev"]
+py313 = ["py313", "dev"]
+py314 = { features = ["py314", "dev"], solve-group = "py314" }

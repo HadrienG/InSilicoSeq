@@ -451,10 +451,8 @@ def load_genomes(genomes, draft, ncbi, n_genomes_ncbi, output, n_genomes):
     if ncbi and n_genomes_ncbi:
         util.genome_file_exists(output + "_ncbi_genomes.fasta")
         if len(*ncbi) != len(*n_genomes_ncbi):
-            logger.error(
-                "--ncbi and --n_genomes_ncbi of unequal lengths. \
-                Aborting"
-            )
+            logger.error("--ncbi and --n_genomes_ncbi of unequal lengths. \
+                Aborting")
             sys.exit(1)
 
         for g, n in zip(*ncbi, *n_genomes_ncbi):

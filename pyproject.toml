@@ -10,6 +10,7 @@ exclude = '''
     | \.mypy_cache
     | \.tox
     | \.venv
+    | \.pixi
     | _build
     | buck-out
     | build
@@ -25,5 +26,6 @@ exclude = '''
 profile = "black"
 line_length = 120
 known_first_party = 'iss'
+extend_skip = ['.pixi']
 
 
