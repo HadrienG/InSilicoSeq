@@ -83,17 +83,24 @@ def generate_reads(args):
             logger.debug("Chunk size: %s" % chunk_size)
 
             # Divide the work of generating n_reads for each record into chunks
-            work_chunks = generate_work_divider(
-                fasta_file,
-                readcount_dic,
-                abundance_dic,
-                n_reads,
-                args.coverage,
-                args.coverage_file,
-                error_model,
-                args.output,
-                chunk_size,
+            work_chunks = list(
+                generate_work_divider(
+                    fasta_file,
+                    readcount_dic,
+                    abundance_dic,
+                    n_reads,
+                    args.coverage,
+                    args.coverage_file,
+                    error_model,
+                    args.output,
+                    chunk_size,
+                )
             )
+            # rounding in the divider can yield slightly more pairs than n_reads // 2;
+            # fold overflow chunks into the last worker instead of dropping them
+            for extra in work_chunks[args.cpus :]:
+                work_chunks[args.cpus - 1].extend(extra)
+            del work_chunks[args.cpus :]
 
             # Generate reads for each chunk in parallel
             with mp.Pool(args.cpus) as pool:
@@ -122,7 +129,7 @@ def generate_reads(args):
         # and reads were appended to the same temp file.
         temp_R1 = [temp_file + "_R1.fastq" for temp_file in temp_file_list]
         temp_R2 = [temp_file + "_R2.fastq" for temp_file in temp_file_list]
-        temp_mut = [temp_file + ".vcf" for temp_file in temp_file_list] if args.store_mutations else []
+        temp_mut = [temp_file + ".vcf" for temp_file in temp_file_list]
         util.concatenate(temp_R1, args.output + "_R1.fastq")
         util.concatenate(temp_R2, args.output + "_R2.fastq")
         if args.store_mutations:

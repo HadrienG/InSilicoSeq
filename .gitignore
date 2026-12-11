@@ -42,3 +42,7 @@ venv_iss/
 
 # editor configs
 .vscode/
+
+# pixi env
+.pixi/
+

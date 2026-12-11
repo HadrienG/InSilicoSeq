@@ -451,10 +451,8 @@ def load_genomes(genomes, draft, ncbi, n_genomes_ncbi, output, n_genomes):
     if ncbi and n_genomes_ncbi:
         util.genome_file_exists(output + "_ncbi_genomes.fasta")
         if len(*ncbi) != len(*n_genomes_ncbi):
-            logger.error(
-                "--ncbi and --n_genomes_ncbi of unequal lengths. \
-                Aborting"
-            )
+            logger.error("--ncbi and --n_genomes_ncbi of unequal lengths. \
+                Aborting")
             sys.exit(1)
 
         for g, n in zip(*ncbi, *n_genomes_ncbi):
@@ -555,9 +553,11 @@ def load_readcount_or_abundance(
             coverage_dic = abundance.parse_abundance_file(coverage_file)
             complete_genomes_dic = {k: v for k, v in coverage_dic.items() if k not in draft}
             draft_dic = abundance.expand_draft_abundance(coverage_dic, draft, mode="coverage")
-            abundance_dic = {**complete_genomes_dic, **draft_dic}
+            coverage_dic = {**complete_genomes_dic, **draft_dic}
         else:
-            abundance_dic = abundance.parse_abundance_file(coverage_file)
+            coverage_dic = abundance.parse_abundance_file(coverage_file)
+        # generate n_reads for each genome from coverage
+        readcount_dic = abundance.to_readcount(coverage_dic, error_model.read_length, genome_file)
     elif coverage in abundance_dispatch:
         # todo coverage distribution with --draft
         logger.info("Using %s coverage distribution" % coverage)

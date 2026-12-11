@@ -119,7 +119,7 @@ def raw_qualities_to_histogram(qualities):
         with np.errstate(under="ignore", divide="call"):
             try:
                 kde = stats.gaussian_kde(q, bw_method=0.2 / np.std(q, ddof=1))
-            except np.linalg.linalg.LinAlgError:
+            except np.linalg.LinAlgError:
                 # if np.std of array is 0, we modify the array slightly to be
                 # able to divide by ~ np.std
                 # this will print a FloatingPointError in DEBUG mode
